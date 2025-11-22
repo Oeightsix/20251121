@@ -18,7 +18,7 @@ INTENT "ORDER_CANCEL" {
     CALL query_order($order_id)
 
     @confirm_cancel
-    ASK "确认要取消订单 $order_id 吗？\n请输入取消原因：\n  1. 不想要了\n  2. 买错了\n  3. 价格变动\n  4. 其他原因\n  （输入"放弃"可返回）"
+    ASK "确认要取消订单 $order_id 吗? 请输入取消原因: 1.不想要了 2.买错了 3.价格变动 4.其他原因 (输入放弃可返回)"
     LISTEN $reason
 
     IF $reason CONTAINS "放弃" OR $reason CONTAINS "取消" OR $reason CONTAINS "不" {
