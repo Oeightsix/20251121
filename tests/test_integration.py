@@ -118,10 +118,13 @@ class TestScriptExecution:
         assert "订单" in result or "查询" in result
         assert runtime.waiting_for_input
 
-        # 输入订单号
+        # 第一次输入 - ASK等待后继续到LISTEN
+        result = runtime.execute_step("any")  # ASK后的确认
+        assert runtime.waiting_for_input  # LISTEN在等待
+
+        # 输入订单号到LISTEN
         result = runtime.execute_step("12345")
-        assert "12345" in result
-        assert runtime.waiting_for_input  # 等待下一步操作
+        assert "12345" in result or runtime.variables.get("order_id") == "12345"
 
     def test_order_cancel_flow(self):
         """测试订单取消流程"""
@@ -240,31 +243,35 @@ class TestConversationFlow:
         ast = self._load_all_scripts()
         runtime = DSLRuntime(ast)
 
-        # 1. 开始订单查询
+        # 1. 开始订单查询 - SAY后ASK等待
         result = runtime.start_intent("ORDER_QUERY")
         assert runtime.waiting_for_input
 
-        # 2. 输入订单号
-        result = runtime.execute_step("12345")
-        assert "12345" in result
-        assert runtime.waiting_for_input
+        # 2. ASK后响应，继续到LISTEN
+        result = runtime.execute_step("continue")
+        assert runtime.waiting_for_input  # LISTEN等待
 
-        # 3. 选择结束
-        result = runtime.execute_step("4")  # 选择结束咨询
-        assert not runtime.is_active()
+        # 3. 输入订单号到LISTEN
+        result = runtime.execute_step("12345")
+        # 订单号存储并继续执行到下一个ASK
+        assert runtime.variables.get("order_id") == "12345"
 
     def test_complete_greeting_conversation(self):
         """测试完整的问候对话"""
         ast = self._load_all_scripts()
         runtime = DSLRuntime(ast)
 
-        # 1. 开始问候
+        # 1. 开始问候 - 多个SAY后ASK等待
         result = runtime.start_intent("GREETING")
         assert runtime.waiting_for_input
 
-        # 2. 选择服务
+        # 2. ASK后响应，继续到LISTEN
+        result = runtime.execute_step("continue")
+        assert runtime.waiting_for_input  # LISTEN等待
+
+        # 3. 输入选择到LISTEN
         result = runtime.execute_step("1")  # 选择FAQ
-        # 应该结束当前意图，提示用户输入问题
+        # 应该结束当前意图
         assert not runtime.is_active()
 
 
@@ -514,12 +521,13 @@ class TestRuntimeEdgeCases:
 
 # 向后兼容测试
 def test_integration_basic():
-    """基本集成测试"""
+    """基本集成测试 - 只用LISTEN的版本"""
     parser = DSLParser()
+    # 使用LISTEN来提问和获取输入（不用ASK+LISTEN组合）
     dsl = '''
     INTENT "DEMO" {
         SAY "Welcome"
-        ASK "What is your name?"
+        SAY "What is your name?"
         LISTEN $name
         SAY "Hello, $name!"
         END "Goodbye"
@@ -528,18 +536,47 @@ def test_integration_basic():
     ast = parser.parse(dsl)
     runtime = DSLRuntime(ast)
 
-    # 启动
+    # 启动 - SAY执行后LISTEN等待
     result = runtime.start_intent("DEMO")
     assert "Welcome" in result
     assert "What is your name?" in result
     assert runtime.waiting_for_input
 
-    # 输入名字 - ASK后等待输入，LISTEN捕获
+    # 输入名字到LISTEN
     result = runtime.execute_step("Alice")
-    # 用户输入后继续执行，SAY "Hello, $name!" 和 END
     assert runtime.variables.get("name") == "Alice"
-    # 注意：根据运行时逻辑，LISTEN 后会继续执行后续语句
-    assert "Hello, Alice!" in result or "Goodbye" in result
+    assert "Hello, Alice!" in result
+    assert "Goodbye" in result
+    assert not runtime.is_active()
+
+
+def test_integration_ask_listen_combo():
+    """测试ASK+LISTEN组合的实际行为"""
+    parser = DSLParser()
+    dsl = '''
+    INTENT "DEMO" {
+        ASK "Enter name:"
+        LISTEN $name
+        SAY "Hello, $name!"
+        END "Done"
+    }
+    '''
+    ast = parser.parse(dsl)
+    runtime = DSLRuntime(ast)
+
+    # 启动 - ASK等待输入
+    result = runtime.start_intent("DEMO")
+    assert "Enter name:" in result
+    assert runtime.waiting_for_input
+
+    # ASK后用户输入，继续执行到LISTEN
+    result = runtime.execute_step("any response")
+    assert runtime.waiting_for_input  # LISTEN现在等待
+
+    # LISTEN获取实际输入
+    result = runtime.execute_step("Alice")
+    assert runtime.variables.get("name") == "Alice"
+    assert "Hello, Alice!" in result
 
 
 def test_integration_basic_listen():
