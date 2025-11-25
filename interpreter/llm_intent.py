@@ -91,19 +91,19 @@ class LLMIntentRecognizer:
                 print(f"[DEBUG] Matched GOODBYE with keyword: {g}")
                 return "GOODBYE"
 
-        # 订单查询（优先级提高，放在FAQ之前）
-        order_keywords = ['查订单', '订单查询', '查询订单', '我的订单', '订单状态', '订单', '物流']
-        for k in order_keywords:
-            if k in text_lower:
-                print(f"[DEBUG] Matched ORDER_QUERY with keyword: {k}")
-                return "ORDER_QUERY"
-
-        # 取消订单
-        cancel_keywords = ['取消订单', '退单', '不要了', '取消', '退款']
+        # ȡ������ - ��ֹ��ȡ�������������ѯ�ؼ���
+        cancel_keywords = ['取消订单', '退货', '退单', '我要退', '取消', '退款']
         for k in cancel_keywords:
             if k in text_lower:
                 print(f"[DEBUG] Matched ORDER_CANCEL with keyword: {k}")
                 return "ORDER_CANCEL"
+
+        # ������ѯ�����ȼ���ߣ�����FAQ֮ǰ��
+        order_keywords = ['查询订单', '订单查询', '查询物流', '我的订单', '物流状态', '订单', '物流']
+        for k in order_keywords:
+            if k in text_lower:
+                print(f"[DEBUG] Matched ORDER_QUERY with keyword: {k}")
+                return "ORDER_QUERY"
 
         # FAQ 相关关键词
         faq_keywords = ['快递', '时效', '多久', '几天', '售后', '退货', '发票', '支付',

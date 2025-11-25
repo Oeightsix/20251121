@@ -5,7 +5,8 @@ INTENT "ORDER_CANCEL" {
     SAY "好的，我来帮您处理订单取消。"
 
     @get_order_id
-    ASK $order_id "请输入要取消的订单号"
+    ASK "请输入要取消的订单号"
+    LISTEN $order_id
 
     IF $order_id == "" {
         SAY "订单号不能为空，请重新输入。"
@@ -17,7 +18,8 @@ INTENT "ORDER_CANCEL" {
     CALL query_order($order_id)
 
     @confirm_cancel
-    ASK $reason "确认要取消订单 $order_id 吗？\n请输入取消原因：\n  1. 不想要了\n  2. 买错了\n  3. 价格变动\n  4. 其他原因\n  （输入'放弃'可返回）"
+    ASK "确认要取消订单 $order_id 吗？\n请输入取消原因：\n  1. 不想要了\n  2. 买错了\n  3. 价格变动\n  4. 其他原因\n  （输入'放弃'可返回）"
+    LISTEN $reason
 
     IF $reason CONTAINS "放弃" OR $reason CONTAINS "取消" OR $reason CONTAINS "不" {
         SAY "好的，已放弃取消操作。"
@@ -38,7 +40,8 @@ INTENT "ORDER_CANCEL" {
     SAY "取消原因已记录：$cancel_reason"
 
     @final_confirm
-    ASK $final "【重要确认】订单取消后，优惠券等权益将失效且无法恢复。\n确认取消吗？（确认/放弃）"
+    ASK "【重要确认】订单取消后，优惠券等权益将失效且无法恢复。\n确认取消吗？（确认/放弃）"
+    LISTEN $final
 
     IF $final CONTAINS "确认" OR $final CONTAINS "是" OR $final CONTAINS "好" {
         CALL cancel_order($order_id)
@@ -59,10 +62,12 @@ INTENT "ORDER_CANCEL" {
 # 批量取消（管理员功能示例）
 INTENT "BATCH_CANCEL" {
     SAY "【批量取消订单】此功能仅限管理员使用。"
-    ASK $password "请输入管理员密码"
+    ASK "请输入管理员密码"
+    LISTEN $password
 
     IF $password == "admin123" {
-        ASK $order_ids "验证通过，请输入要批量取消的订单号，用逗号分隔"
+        ASK "验证通过，请输入要批量取消的订单号，用逗号分隔"
+        LISTEN $order_ids
         SAY "已提交批量取消请求，订单：$order_ids"
         SAY "系统将在后台处理，结果将通过邮件通知。"
         END "批量取消任务已创建。"

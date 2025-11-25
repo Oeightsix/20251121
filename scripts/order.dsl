@@ -5,7 +5,8 @@ INTENT "ORDER_QUERY" {
     SAY "好的，我来帮您查询订单信息。"
 
     @get_order_id
-    ASK $order_id "请输入您的订单号（示例：12345）"
+    ASK "请输入您的订单号（示例：12345）"
+    LISTEN $order_id
 
     # 验证订单号格式
     IF $order_id == "" {
@@ -18,7 +19,8 @@ INTENT "ORDER_QUERY" {
     CALL query_order($order_id)
 
     @after_query
-    ASK $next_action "请问您还需要什么帮助？\n  1. 查询其他订单\n  2. 修改收货地址\n  3. 催单/加急\n  4. 结束咨询"
+    ASK "请问您还需要什么帮助？\n  1. 查询其他订单\n  2. 修改收货地址\n  3. 催单/加急\n  4. 结束咨询"
+    LISTEN $next_action
 
     IF $next_action CONTAINS "查询" OR $next_action CONTAINS "其他" OR $next_action CONTAINS "1" {
         GOTO get_order_id
@@ -36,7 +38,8 @@ INTENT "ORDER_QUERY" {
         SAY "【催单服务】"
         SAY "已为您提交催单申请，订单 $order_id 将优先处理。"
         SAY "加急费用：10 元/单（偏远地区 20 元）"
-        ASK $confirm_urgent "是否确认加急？（是/否）"
+        ASK "是否确认加急？（是/否）"
+        LISTEN $confirm_urgent
         IF $confirm_urgent CONTAINS "是" OR $confirm_urgent CONTAINS "确认" {
             SAY "加急申请已提交！预计可提前 1-2 天送达。"
         } ELSE {
@@ -57,7 +60,8 @@ INTENT "ORDER_QUERY" {
 
 # 订单详情查询（子流程）
 INTENT "ORDER_DETAIL" {
-    ASK $order_id "请输入订单号查看详情"
+    ASK "请输入订单号查看详情"
+    LISTEN $order_id
     CALL query_order($order_id)
     END "查询完成。感谢使用！"
 }

@@ -43,6 +43,7 @@ class DSLRuntime:
         self.labels: Dict[str, int] = {}  # label_name -> action_index
         self.waiting_for_input: bool = False
         self.pending_var: Optional[str] = None  # 等待输入时要存储的变量名
+        self.pending_block: Optional[List[Dict]] = None  # IF/ELIF块内等待继续执行的剩余actions
 
         # 内置函数注册表
         self.functions: Dict[str, Callable] = {
@@ -75,6 +76,7 @@ class DSLRuntime:
         self.pointer = 0
         self.waiting_for_input = False
         self.pending_var = None
+        self.pending_block = None
 
         # 预处理标签位置
         self._index_labels()
@@ -119,8 +121,20 @@ class DSLRuntime:
             self.variables['_input'] = user_input
             self.waiting_for_input = False
 
-        actions = self.ast[self.current_intent]
         output_buffer = []
+
+        # 优先执行pending_block（IF块内ASK后的剩余代码）
+        if self.pending_block:
+            result = self._execute_block(self.pending_block)
+            if result:
+                output_buffer.append(result)
+            self.pending_block = None
+            # 如果还在等待输入或对话结束，直接返回
+            if self.waiting_for_input or self.current_intent is None:
+                return "\n".join(output_buffer) if output_buffer else ""
+
+        # 继续执行主流程
+        actions = self.ast[self.current_intent]
 
         while self.pointer < len(actions):
             if self.waiting_for_input:
@@ -256,12 +270,20 @@ class DSLRuntime:
         """执行代码块"""
         output_buffer = []
 
-        for action in block:
+        for i, action in enumerate(block):
             if self.waiting_for_input or self.current_intent is None:
                 break
+
             result = self._execute_action(action)
             if result:
                 output_buffer.append(result)
+
+            # 执行action后检查是否需要等待输入
+            if self.waiting_for_input:
+                # 保存剩余的actions到pending_block
+                if i + 1 < len(block):
+                    self.pending_block = block[i + 1:]
+                break
 
         return "\n".join(output_buffer) if output_buffer else None
 
@@ -445,3 +467,4 @@ class DSLRuntime:
         self.labels.clear()
         self.waiting_for_input = False
         self.pending_var = None
+        self.pending_block = None

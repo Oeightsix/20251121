@@ -5,16 +5,18 @@ INTENT "FAQ" {
     SAY "您好，我是智能客服小助手。很高兴为您服务！"
 
     @ask_topic
-    ASK $topic "请问您想了解什么？我可以帮您解答：\n  1. 快递时效\n  2. 物流查询\n  3. 退款售后\n  4. 发票问题\n  5. 支付问题\n  6. 会员权益\n  7. 优惠活动"
+    ASK "请问您想了解什么？我可以帮您解答：\n  1. 快递时效\n  2. 物流查询\n  3. 退款售后\n  4. 发票问题\n  5. 支付问题\n  6. 会员权益\n  7. 优惠活动"
+    LISTEN $topic
 
     # 快递时效相关
-    IF $topic CONTAINS "快递" OR $topic CONTAINS "时效" OR $topic CONTAINS "多久" OR $topic CONTAINS "几天" {
+    IF $topic CONTAINS "快递" OR $topic CONTAINS "时效" OR $topic CONTAINS "多久" OR $topic CONTAINS "几天" OR $topic CONTAINS "1" {
         SAY "【快递时效说明】"
         SAY "- 普通快递：3-5 个工作日送达"
         SAY "- 加急快递：1-2 个工作日送达"
         SAY "- 同城配送：当日达或次日达"
         SAY "- 偏远地区：可能延长 1-2 天"
-        ASK $continue "请问还有其他问题吗？输入问题继续咨询，或输入 没有了 结束"
+        ASK "请问还有其他问题吗？输入问题继续咨询，或输入 没有了 结束"
+        LISTEN $continue
         IF $continue CONTAINS "没有" OR $continue CONTAINS "没了" OR $continue CONTAINS "不用" {
             END "感谢您的咨询，祝您生活愉快！如有问题随时找我。"
         } ELSE {
@@ -24,12 +26,13 @@ INTENT "FAQ" {
     }
 
     # 物流查询相关
-    ELIF $topic CONTAINS "物流" OR $topic CONTAINS "快件" OR $topic CONTAINS "到哪" OR $topic CONTAINS "状态" {
+    ELIF $topic CONTAINS "物流" OR $topic CONTAINS "快件" OR $topic CONTAINS "到哪" OR $topic CONTAINS "状态" OR $topic CONTAINS "2" {
         SAY "【物流查询方式】"
         SAY "1. 在订单详情页可查看实时物流信息"
         SAY "2. 关注公众号接收物流推送通知"
         SAY "3. 如需人工查询，请提供订单号"
-        ASK $order_input "请问您需要查询具体订单吗？请输入订单号，或输入 不用 返回"
+        ASK "请问您需要查询具体订单吗？请输入订单号，或输入 不用 返回"
+        LISTEN $order_input
         IF $order_input CONTAINS "不用" OR $order_input CONTAINS "没有" {
             GOTO ask_topic
         } ELSE {
@@ -48,7 +51,8 @@ INTENT "FAQ" {
         SAY ""
         SAY "【退款流程】"
         SAY "订单详情 -> 申请退款 -> 填写原因 -> 等待审核(1-3天) -> 退款到账"
-        ASK $need_refund "请问您需要申请退款吗？是/否"
+        ASK "请问您需要申请退款吗？是/否"
+        LISTEN $need_refund
         IF $need_refund CONTAINS "是" OR $need_refund CONTAINS "要" OR $need_refund CONTAINS "需要" {
             SAY "好的，请您登录账户，在我的订单中找到对应订单，点击申请退款按钮操作。"
             SAY "如遇问题，可拨打客服热线：400-123-4567"
@@ -109,7 +113,8 @@ INTENT "FAQ" {
     # 默认处理 - 未识别的问题
     ELSE {
         SAY "抱歉，我没有完全理解您的问题。"
-        ASK $retry_topic "您可以换个方式描述，或选择以下常见问题：\n  1. 快递时效\n  2. 物流查询\n  3. 退款售后\n  4. 其他问题请输入 转人工"
+        ASK "您可以换个方式描述，或选择以下常见问题：\n  1. 快递时效\n  2. 物流查询\n  3. 退款售后\n  4. 其他问题请输入 转人工"
+        LISTEN $retry_topic
         IF $retry_topic CONTAINS "转人工" OR $retry_topic CONTAINS "人工" {
             SAY "好的，正在为您转接人工客服，请稍候..."
             SAY "人工客服工作时间：9:00-21:00"
