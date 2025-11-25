@@ -118,13 +118,9 @@ class TestScriptExecution:
         assert "订单" in result or "查询" in result
         assert runtime.waiting_for_input
 
-        # 第一次输入 - ASK等待后继续到LISTEN
-        result = runtime.execute_step("any")  # ASK后的确认
-        assert runtime.waiting_for_input  # LISTEN在等待
-
-        # 输入订单号到LISTEN
+        # 输入订单号后应立即被LISTEN消费
         result = runtime.execute_step("12345")
-        assert "12345" in result or runtime.variables.get("order_id") == "12345"
+        assert runtime.variables.get("order_id") == "12345"
 
     def test_order_cancel_flow(self):
         """测试订单取消流程"""
@@ -247,13 +243,8 @@ class TestConversationFlow:
         result = runtime.start_intent("ORDER_QUERY")
         assert runtime.waiting_for_input
 
-        # 2. ASK后响应，继续到LISTEN
-        result = runtime.execute_step("continue")
-        assert runtime.waiting_for_input  # LISTEN等待
-
-        # 3. 输入订单号到LISTEN
+        # 2. 输入订单号，LISTEN 应立即存储
         result = runtime.execute_step("12345")
-        # 订单号存储并继续执行到下一个ASK
         assert runtime.variables.get("order_id") == "12345"
 
     def test_complete_greeting_conversation(self):
@@ -265,13 +256,8 @@ class TestConversationFlow:
         result = runtime.start_intent("GREETING")
         assert runtime.waiting_for_input
 
-        # 2. ASK后响应，继续到LISTEN
-        result = runtime.execute_step("continue")
-        assert runtime.waiting_for_input  # LISTEN等待
-
-        # 3. 输入选择到LISTEN
+        # 2. 输入选择并应立即结束当前意图
         result = runtime.execute_step("1")  # 选择FAQ
-        # 应该结束当前意图
         assert not runtime.is_active()
 
 
@@ -569,11 +555,7 @@ def test_integration_ask_listen_combo():
     assert "Enter name:" in result
     assert runtime.waiting_for_input
 
-    # ASK后用户输入，继续执行到LISTEN
-    result = runtime.execute_step("any response")
-    assert runtime.waiting_for_input  # LISTEN现在等待
-
-    # LISTEN获取实际输入
+    # 用户一次输入即可被LISTEN消费
     result = runtime.execute_step("Alice")
     assert runtime.variables.get("name") == "Alice"
     assert "Hello, Alice!" in result

@@ -172,6 +172,17 @@ def main():
                 print(f"机器人：{response}")
                 print()
 
+            # 自动脚本接力（用于问候等脚本跳转）
+            while not runtime.is_active():
+                auto_intent = runtime.variables.pop('__auto_intent', None)
+                if not auto_intent:
+                    break
+                print(f"[SYSTEM] 自动切换到 {auto_intent} 脚本")
+                response = runtime.start_intent(auto_intent)
+                if response:
+                    print(f"机器人：{response}")
+                    print()
+
         except KeyboardInterrupt:
             print("\n\n[INFO] Interrupted by user. Goodbye!")
             break

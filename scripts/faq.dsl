@@ -6,6 +6,7 @@ INTENT "FAQ" {
 
     @ask_topic
     ASK "请问您想了解什么？我可以帮您解答：\n  1. 快递时效\n  2. 物流查询\n  3. 退款售后\n  4. 发票问题\n  5. 支付问题\n  6. 会员权益\n  7. 优惠活动"
+
     LISTEN $topic
 
     # 快递时效相关
@@ -15,14 +16,8 @@ INTENT "FAQ" {
         SAY "- 加急快递：1-2 个工作日送达"
         SAY "- 同城配送：当日达或次日达"
         SAY "- 偏远地区：可能延长 1-2 天"
-        ASK "请问还有其他问题吗？输入问题继续咨询，或输入 没有了 结束"
-        LISTEN $continue
-        IF $continue CONTAINS "没有" OR $continue CONTAINS "没了" OR $continue CONTAINS "不用" {
-            END "感谢您的咨询，祝您生活愉快！如有问题随时找我。"
-        } ELSE {
-            SET $topic = $continue
-            GOTO ask_topic
-        }
+        SAY "如需了解其他问题，直接输入新的问题或编号即可。"
+        END "快递时效说明已完成。如需更多帮助再告诉我。"
     }
 
     # 物流查询相关
@@ -32,6 +27,7 @@ INTENT "FAQ" {
         SAY "2. 关注公众号接收物流推送通知"
         SAY "3. 如需人工查询，请提供订单号"
         ASK "请问您需要查询具体订单吗？请输入订单号，或输入 不用 返回"
+
         LISTEN $order_input
         IF $order_input CONTAINS "不用" OR $order_input CONTAINS "没有" {
             GOTO ask_topic
@@ -52,6 +48,7 @@ INTENT "FAQ" {
         SAY "【退款流程】"
         SAY "订单详情 -> 申请退款 -> 填写原因 -> 等待审核(1-3天) -> 退款到账"
         ASK "请问您需要申请退款吗？是/否"
+
         LISTEN $need_refund
         IF $need_refund CONTAINS "是" OR $need_refund CONTAINS "要" OR $need_refund CONTAINS "需要" {
             SAY "好的，请您登录账户，在我的订单中找到对应订单，点击申请退款按钮操作。"
@@ -114,6 +111,7 @@ INTENT "FAQ" {
     ELSE {
         SAY "抱歉，我没有完全理解您的问题。"
         ASK "您可以换个方式描述，或选择以下常见问题：\n  1. 快递时效\n  2. 物流查询\n  3. 退款售后\n  4. 其他问题请输入 转人工"
+
         LISTEN $retry_topic
         IF $retry_topic CONTAINS "转人工" OR $retry_topic CONTAINS "人工" {
             SAY "好的，正在为您转接人工客服，请稍候..."

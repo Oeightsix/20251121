@@ -15,14 +15,17 @@ INTENT "GREETING" {
     LISTEN $greeting_choice
 
     IF $greeting_choice CONTAINS "1" OR $greeting_choice CONTAINS "常见" OR $greeting_choice CONTAINS "FAQ" OR $greeting_choice CONTAINS "时效" {
-        SAY "好的，已为您准备常见问题指南，稍后将进入 FAQ 会话。"
-        END "请继续按照提示选择常见问题类别。"
+        SET $__auto_intent = "FAQ"
+        SAY "好的，正在为您切换到常见问题脚本。"
+        END "FAQ 会话即将开始，请直接输入具体问题或编号。"
     } ELIF $greeting_choice CONTAINS "2" OR $greeting_choice CONTAINS "订单" OR $greeting_choice CONTAINS "查询" OR $greeting_choice CONTAINS "物流" {
-        SAY "收到，正在为您切换到订单查询流程，请准备好订单号。"
-        END "即将进入订单查询脚本。"
+        SET $__auto_intent = "ORDER_QUERY"
+        SAY "收到，已为您切换到订单查询流程。"
+        END "请直接输入订单号，我会立即为您查询。"
     } ELIF $greeting_choice CONTAINS "3" OR $greeting_choice CONTAINS "取消" OR $greeting_choice CONTAINS "退款" OR $greeting_choice CONTAINS "退货" {
-        SAY "了解，马上为您转到取消/退款流程。"
-        END "即将进入取消订单脚本。"
+        SET $__auto_intent = "ORDER_CANCEL"
+        SAY "了解，马上进入取消/退款流程。"
+        END "请提供需要取消的订单号。"
     } ELIF $greeting_choice CONTAINS "4" OR $greeting_choice CONTAINS "修改" OR $greeting_choice CONTAINS "售后" OR $greeting_choice CONTAINS "地址" {
         SAY "好的，我会记录您的售后诉求并提供引导。"
         END "售后需求已记录，请稍候继续操作。"

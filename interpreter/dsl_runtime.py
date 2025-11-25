@@ -44,6 +44,7 @@ class DSLRuntime:
         self.waiting_for_input: bool = False
         self.pending_var: Optional[str] = None  # 等待输入时要存储的变量名
         self.pending_block: Optional[List[Dict]] = None  # IF/ELIF块内等待继续执行的剩余actions
+        self._buffered_input: Optional[str] = None  # 保留一次未消费的输入，方便紧跟的 LISTEN 使用
 
         # 内置函数注册表
         self.functions: Dict[str, Callable] = {
@@ -77,6 +78,7 @@ class DSLRuntime:
         self.waiting_for_input = False
         self.pending_var = None
         self.pending_block = None
+        self._buffered_input = None
 
         # 预处理标签位置
         self._index_labels()
@@ -117,9 +119,14 @@ class DSLRuntime:
             if self.pending_var:
                 self.variables[self.pending_var] = user_input
                 self.pending_var = None
-            # 存储最后一次用户输入
+                self._buffered_input = None
+            else:
+                self._buffered_input = user_input
+            # �洢���һ���û�����
             self.variables['_input'] = user_input
             self.waiting_for_input = False
+        else:
+            self._buffered_input = None
 
         output_buffer = []
 
@@ -184,10 +191,16 @@ class DSLRuntime:
             return self._interpolate(action["text"])
 
         elif action_type == "LISTEN":
-            self.pending_var = action["var"]
+            var_name = action["var"]
+            if self._buffered_input is not None:
+                self.variables[var_name] = self._buffered_input
+                self._buffered_input = None
+                self.pending_var = None
+                self.waiting_for_input = False
+                return None
+            self.pending_var = var_name
             self.waiting_for_input = True
             return None
-
         elif action_type == "SET":
             var_name = action["var"]
             value = self._eval_expr(action["value"])
@@ -468,3 +481,4 @@ class DSLRuntime:
         self.waiting_for_input = False
         self.pending_var = None
         self.pending_block = None
+        self._buffered_input = None
