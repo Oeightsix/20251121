@@ -57,12 +57,13 @@ class DSLRuntime:
         """注册自定义函数"""
         self.functions[name] = func
 
-    def start_intent(self, intent_name: str) -> str:
+    def start_intent(self, intent_name: str, initial_input: str = None) -> str:
         """
         启动一个意图的处理流程
 
         Args:
             intent_name: 意图名称
+            initial_input: 用户的初始输入（可选），如果提供，会存储到 $_input 变量中
 
         Returns:
             机器人的响应文本
@@ -77,6 +78,11 @@ class DSLRuntime:
 
         # 预处理标签位置
         self._index_labels()
+
+        # 如果提供了初始输入，存储到变量中
+        if initial_input:
+            self.variables['_input'] = initial_input
+            self.variables['_initial_input'] = initial_input
 
         return self.execute_step()
 
@@ -149,7 +155,17 @@ class DSLRuntime:
             # 如果ASK带有变量参数（新语法：ASK $var "text"），设置pending_var
             # 这样用户输入时可以直接存储到变量，无需额外的LISTEN
             if "var" in action:
-                self.pending_var = action["var"]
+                var_name = action["var"]
+                # 检查是否有初始输入可用（用户在启动意图时已经提供了输入）
+                if "_initial_input" in self.variables and var_name not in self.variables:
+                    # 使用初始输入自动填充变量
+                    self.variables[var_name] = self.variables["_initial_input"]
+                    # 清除初始输入标记，避免重复使用
+                    del self.variables["_initial_input"]
+                    # 不等待输入，继续执行
+                    return None
+                else:
+                    self.pending_var = var_name
             self.waiting_for_input = True
             return self._interpolate(action["text"])
 

@@ -134,39 +134,28 @@ def main():
 
             # 处理对话
             if runtime.is_active():
-                # 检查用户输入是否包含明确的新意图关键词
-                # 如果是，则中断当前流程，启动新意图
-                detected_intent = llm.recognize_intent(user_input)
+                # 在对话流程中，先用规则快速判断是否可能是新意图
+                user_lower = user_input.lower().strip()
 
-                # 定义需要中断当前流程的意图（明确的新意图）
-                interrupt_intents = ["GREETING", "ORDER_QUERY", "ORDER_CANCEL", "FAQ", "GOODBYE"]
+                # 明确的新意图关键词（不太可能是对当前问题的回答）
+                clear_intent_keywords = [
+                    '你好', '您好', 'hello', 'hi', '嗨',
+                    '查订单', '订单查询', '我的订单', '订单',
+                    '取消订单', '退单',
+                    '物流追踪',
+                    '再见', '拜拜', 'bye', 'goodbye'
+                ]
 
-                # 检查是否应该中断当前流程
-                should_interrupt = False
-                if detected_intent in interrupt_intents:
-                    # 使用规则匹配来判断是否是明确的新意图
-                    user_lower = user_input.lower().strip()
+                # 快速规则检测：是否像新意图
+                might_be_new_intent = any(keyword in user_lower for keyword in clear_intent_keywords)
 
-                    # 明确的新意图关键词（不太可能是对当前问题的回答）
-                    clear_intent_keywords = [
-                        '你好', '您好', 'hello', 'hi', '嗨',
-                        '查订单', '订单查询', '我的订单',
-                        '取消订单', '退单', '退款',
-                        '售后', '退货', '发票',
-                        '物流追踪', '物流',
-                        '再见', '拜拜', 'bye'
-                    ]
-
-                    for keyword in clear_intent_keywords:
-                        if keyword in user_lower:
-                            should_interrupt = True
-                            break
-
-                if should_interrupt:
-                    # 中断当前流程，启动新意图
+                if might_be_new_intent:
+                    # 可能是新意图，调用LLM确认
+                    detected_intent = llm.recognize_intent(user_input)
                     print(f"[检测到新意图] → {detected_intent}")
                     runtime.reset()
-                    response = runtime.start_intent(detected_intent)
+                    # 将用户输入传递给新意图
+                    response = runtime.start_intent(detected_intent, initial_input=user_input)
                 else:
                     # 继续当前流程
                     response = runtime.execute_step(user_input)
@@ -175,8 +164,8 @@ def main():
                 intent = llm.recognize_intent(user_input)
                 print(f"[识别意图] → {intent}")
 
-                # 启动对应的意图处理流程
-                response = runtime.start_intent(intent)
+                # 启动对应的意图处理流程，传递用户输入
+                response = runtime.start_intent(intent, initial_input=user_input)
 
             # 输出机器人回复
             if response:
