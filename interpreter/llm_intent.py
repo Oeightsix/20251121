@@ -74,30 +74,35 @@ class LLMIntentRecognizer:
             识别到的意图，或 None 表示需要 LLM 识别
         """
         text_lower = text.lower().strip()
+        print(f"[DEBUG] Rule recognition input: {repr(text_lower)}")
 
         # 打招呼
         greetings = ['你好', '您好', 'hello', 'hi', '嗨', '早上好', '下午好', '晚上好',
                      '在吗', '你是谁', '你能做什么', '能干什么', '有什么功能']
         for g in greetings:
             if g in text_lower:
+                print(f"[DEBUG] Matched GREETING with keyword: {g}")
                 return "GREETING"
 
         # 再见
         goodbyes = ['再见', '拜拜', 'bye', 'goodbye', '结束', '退出', '没有了', '不用了谢谢']
         for g in goodbyes:
             if g in text_lower:
+                print(f"[DEBUG] Matched GOODBYE with keyword: {g}")
                 return "GOODBYE"
 
-        # 订单查询
-        order_keywords = ['查订单', '订单查询', '查询订单', '我的订单', '订单状态', '物流']
+        # 订单查询（优先级提高，放在FAQ之前）
+        order_keywords = ['查订单', '订单查询', '查询订单', '我的订单', '订单状态', '订单', '物流']
         for k in order_keywords:
             if k in text_lower:
+                print(f"[DEBUG] Matched ORDER_QUERY with keyword: {k}")
                 return "ORDER_QUERY"
 
         # 取消订单
         cancel_keywords = ['取消订单', '退单', '不要了', '取消', '退款']
         for k in cancel_keywords:
             if k in text_lower:
+                print(f"[DEBUG] Matched ORDER_CANCEL with keyword: {k}")
                 return "ORDER_CANCEL"
 
         # FAQ 相关关键词
@@ -105,8 +110,10 @@ class LLMIntentRecognizer:
                         '会员', '积分', '优惠', '折扣', '怎么', '如何', '什么']
         for k in faq_keywords:
             if k in text_lower:
+                print(f"[DEBUG] Matched FAQ with keyword: {k}")
                 return "FAQ"
 
+        print(f"[DEBUG] No rule matched, will use LLM")
         return None
 
     def _llm_recognition(self, text: str) -> str:

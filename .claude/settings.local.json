@@ -3,7 +3,8 @@
     "allow": [
       "Bash(python -m pytest:*)",
       "Bash(python -c:*)",
-      "Bash(dir:*)"
+      "Bash(dir:*)",
+      "Bash(python test_intent_interrupt.py:*)"
     ],
     "deny": [],
     "ask": []
