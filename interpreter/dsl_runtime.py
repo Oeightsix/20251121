@@ -146,6 +146,10 @@ class DSLRuntime:
             return self._interpolate(action["text"])
 
         elif action_type == "ASK":
+            # 如果ASK带有变量参数（新语法：ASK $var "text"），设置pending_var
+            # 这样用户输入时可以直接存储到变量，无需额外的LISTEN
+            if "var" in action:
+                self.pending_var = action["var"]
             self.waiting_for_input = True
             return self._interpolate(action["text"])
 

@@ -5,6 +5,7 @@ DSL Parser - 将 DSL 脚本解析为抽象语法树 (AST)
 - INTENT "name" { ... }     定义意图处理流程
 - SAY "text"                机器人说话
 - ASK "text"                机器人提问
+- ASK $var "text"           机器人提问并存储用户输入到变量（新增）
 - LISTEN $var               监听用户输入并存储到变量
 - SET $var = value          设置变量
 - IF condition { } ELIF { } ELSE { }  条件分支
@@ -236,10 +237,22 @@ class Parser:
         return {"type": "SAY", "text": text}
 
     def parse_ask(self) -> Dict:
-        """解析 ASK "text" """
+        """解析 ASK "text" 或 ASK $var "text" """
         self.expect('ASK')
+
+        # 检查是否有变量参数（新语法：ASK $var "text"）
+        var_name = None
+        if self.match('VAR'):
+            var_token = self.advance()
+            var_name = var_token.value[1:]  # 去掉 $
+
         text = self.expect('STRING').value
-        return {"type": "ASK", "text": text}
+
+        # 如果有变量参数，返回包含var字段的AST
+        if var_name:
+            return {"type": "ASK", "text": text, "var": var_name}
+        else:
+            return {"type": "ASK", "text": text}
 
     def parse_listen(self) -> Dict:
         """解析 LISTEN $var """
