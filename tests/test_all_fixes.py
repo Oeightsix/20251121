@@ -11,24 +11,24 @@ import pytest
 def test_faq_with_initial_input(runtime):
     """FAQ should handle the first user reply without extra prompts."""
     prompt = runtime.start_intent("FAQ")
-    assert "我可以帮您解答" in prompt
+    assert "常见问题" in prompt
     assert runtime.waiting_for_input
 
     response = runtime.execute_step("优惠活动")
     assert "当前优惠活动" in response
-    assert "祝您购物愉快" in response
-    assert not runtime.is_active()
+    assert "活动专区" in response
+    assert runtime.waiting_for_input
 
 
 def test_faq_number_selection(runtime):
     """Selecting a FAQ menu item should end conversation with that answer."""
     prompt = runtime.start_intent("FAQ")
-    assert "我可以帮您解答" in prompt
+    assert "常见问题" in prompt
     assert runtime.waiting_for_input
 
     response = runtime.execute_step("1")
-    assert "快递时效说明" in response
-    assert not runtime.is_active()
+    assert "会员等级与权益" in response
+    assert runtime.waiting_for_input
 
 
 def test_order_query_expedited_flow(runtime):

@@ -23,7 +23,7 @@ class TestIntentMapping:
 
     def test_intent_map_values(self):
         """测试意图映射表的值"""
-        valid_intents = {"GREETING", "FAQ", "ORDER_QUERY", "ORDER_CANCEL", "GOODBYE"}
+        valid_intents = {"GREETING", "FAQ", "ORDER_QUERY", "ORDER_CANCEL", "GOODBYE", "MANUAL_SUPPORT"}
         for value in LLMIntentRecognizer.INTENT_MAP.values():
             assert value in valid_intents
 
@@ -47,6 +47,13 @@ class TestRuleBasedRecognition:
         for text in goodbyes:
             result = self.recognizer._rule_based_recognition(text)
             assert result == "GOODBYE", f"Failed for: {text}"
+    def test_manual_support_recognition(self):
+        """测试人工客服识别"""
+        manual = ["转人工", "人工服务", "我要真人客服", "人工帮助"]
+        for text in manual:
+            result = self.recognizer._rule_based_recognition(text)
+            assert result == "MANUAL_SUPPORT", f"Failed for: {text}"
+
 
     def test_order_query_recognition(self):
         """测试订单查询识别"""

@@ -49,3 +49,13 @@ def test_numeric_input_does_not_interrupt(runtime, recognizer):
     assert should_interrupt(farewell)
     detected = recognizer.recognize_intent(farewell)
     assert detected == "GOODBYE"
+
+
+def test_manual_support_detection(runtime, recognizer):
+    """Manual support keywords should route to MANUAL_SUPPORT intent."""
+    intent = recognizer.recognize_intent("我要转人工客服")
+    assert intent == "MANUAL_SUPPORT"
+
+    response = runtime.start_intent(intent)
+    assert "转接人工客服" in response
+    assert not runtime.is_active()

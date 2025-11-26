@@ -35,6 +35,9 @@ class LLMIntentRecognizer:
         "goodbye": "GOODBYE",
         "bye": "GOODBYE",
         "exit": "GOODBYE",
+        "manual": "MANUAL_SUPPORT",
+        "agent": "MANUAL_SUPPORT",
+        "human": "MANUAL_SUPPORT",
     }
 
     # 支持的意图列表（用于 LLM prompt）
@@ -90,6 +93,13 @@ class LLMIntentRecognizer:
             if g in text_lower:
                 print(f"[DEBUG] Matched GOODBYE with keyword: {g}")
                 return "GOODBYE"
+
+        # 人工客服
+        manual_keywords = ['人工', '客服', '转人工', '人工帮助', '真人']
+        for k in manual_keywords:
+            if k in text_lower:
+                print(f"[DEBUG] Matched MANUAL_SUPPORT with keyword: {k}")
+                return "MANUAL_SUPPORT"
 
         # ȡ������ - ��ֹ��ȡ�������������ѯ�ؼ���
         cancel_keywords = ['取消订单', '退货', '退单', '我要退', '取消', '退款']
@@ -170,7 +180,7 @@ class LLMIntentRecognizer:
             mapped_intent = self.INTENT_MAP.get(content, content.upper())
 
             # 验证意图是否有效
-            if mapped_intent not in ["GREETING", "FAQ", "ORDER_QUERY", "ORDER_CANCEL", "GOODBYE"]:
+            if mapped_intent not in ["GREETING", "FAQ", "ORDER_QUERY", "ORDER_CANCEL", "GOODBYE", "MANUAL_SUPPORT"]:
                 return "FAQ"  # 默认返回 FAQ
 
             return mapped_intent
