@@ -26,16 +26,8 @@ INTENT "FAQ" {
         SAY "1. 在订单详情页可查看实时物流信息"
         SAY "2. 关注公众号接收物流推送通知"
         SAY "3. 如需人工查询，请提供订单号"
-        ASK "请问您需要查询具体订单吗？请输入订单号，或输入 不用 返回"
-
-        LISTEN $order_input
-        IF $order_input CONTAINS "不用" OR $order_input CONTAINS "没有" {
-            GOTO ask_topic
-        } ELSE {
-            SET $order_id = $order_input
-            CALL query_order($order_id)
-        }
-        END "物流查询完成。如有其他问题，请重新发起咨询。"
+        SET $__auto_intent = "ORDER_QUERY"
+        END "如需要我直接查询某个订单，直接输入订单号即可。"
     }
 
     # 退款售后相关
@@ -47,14 +39,9 @@ INTENT "FAQ" {
         SAY ""
         SAY "【退款流程】"
         SAY "订单详情 -> 申请退款 -> 填写原因 -> 等待审核(1-3天) -> 退款到账"
-        ASK "请问您需要申请退款吗？是/否"
-
-        LISTEN $need_refund
-        IF $need_refund CONTAINS "是" OR $need_refund CONTAINS "要" OR $need_refund CONTAINS "需要" {
-            SAY "好的，请您登录账户，在我的订单中找到对应订单，点击申请退款按钮操作。"
-            SAY "如遇问题，可拨打客服热线：400-123-4567"
-        }
-        END "售后咨询完成。祝您购物愉快！"
+        SAY "如需我帮您处理退款，请直接提供要操作的订单号。"
+        SET $__auto_intent = "ORDER_CANCEL"
+        END "售后说明已完成，等待您的订单号以继续处理。"
     }
 
     # 发票问题

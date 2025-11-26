@@ -122,7 +122,6 @@ class DSLRuntime:
                 self._buffered_input = None
             else:
                 self._buffered_input = user_input
-            # �洢���һ���û�����
             self.variables['_input'] = user_input
             self.waiting_for_input = False
         else:

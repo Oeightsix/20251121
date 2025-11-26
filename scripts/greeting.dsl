@@ -5,20 +5,20 @@ INTENT "GREETING" {
     SAY "您好，欢迎使用智能客服小助手，很高兴为您服务"
     SAY ""
     SAY "我可以为您处理以下事项："
-    SAY "  1. 常见问题（物流时效、退款说明、会员权益）"
-    SAY "  2. 订单查询/查看物流"
-    SAY "  3. 取消订单/申请退款"
-    SAY "  4. 修改收货/售后咨询"
+    SAY "  1. 会员权益 / 优惠活动"
+    SAY "  2. 订单查询 / 查看物流"
+    SAY "  3. 取消订单 / 申请退款"
+    SAY "  4. 售后服务 / 修改收货信息"
     SAY "  5. 其他人工帮助"
     SAY ""
     ASK "请直接输入您想了解的编号或关键字（如：查订单/退货/物流）"
     LISTEN $greeting_choice
 
-    IF $greeting_choice CONTAINS "1" OR $greeting_choice CONTAINS "常见" OR $greeting_choice CONTAINS "FAQ" OR $greeting_choice CONTAINS "时效" {
+    IF $greeting_choice CONTAINS "1" OR $greeting_choice CONTAINS "会员" OR $greeting_choice CONTAINS "优惠" OR $greeting_choice CONTAINS "积分" OR $greeting_choice CONTAINS "活动" {
         SET $__auto_intent = "FAQ"
-        SAY "好的，正在为您切换到常见问题脚本。"
-        END "FAQ 会话即将开始，请直接输入具体问题或编号。"
-    } ELIF $greeting_choice CONTAINS "2" OR $greeting_choice CONTAINS "订单" OR $greeting_choice CONTAINS "查询" OR $greeting_choice CONTAINS "物流" {
+        SAY "好的，为您切换到会员与优惠相关的问题脚本。"
+        END "FAQ 会话即将开始，请直接输入想了解的会员或活动问题。"
+    } ELIF $greeting_choice CONTAINS "2" OR $greeting_choice CONTAINS "订单" OR $greeting_choice CONTAINS "查询" OR $greeting_choice CONTAINS "物流" OR $greeting_choice CONTAINS "包裹" {
         SET $__auto_intent = "ORDER_QUERY"
         SAY "收到，已为您切换到订单查询流程。"
         END "请直接输入订单号，我会立即为您查询。"
@@ -26,7 +26,7 @@ INTENT "GREETING" {
         SET $__auto_intent = "ORDER_CANCEL"
         SAY "了解，马上进入取消/退款流程。"
         END "请提供需要取消的订单号。"
-    } ELIF $greeting_choice CONTAINS "4" OR $greeting_choice CONTAINS "修改" OR $greeting_choice CONTAINS "售后" OR $greeting_choice CONTAINS "地址" {
+    } ELIF $greeting_choice CONTAINS "4" OR $greeting_choice CONTAINS "售后" OR $greeting_choice CONTAINS "维修" OR $greeting_choice CONTAINS "地址" OR $greeting_choice CONTAINS "改" {
         SAY "好的，我会记录您的售后诉求并提供引导。"
         END "售后需求已记录，请稍候继续操作。"
     } ELIF $greeting_choice CONTAINS "5" OR $greeting_choice CONTAINS "人工" OR $greeting_choice CONTAINS "客服" {

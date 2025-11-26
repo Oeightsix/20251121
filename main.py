@@ -160,12 +160,23 @@ def main():
                     # 继续当前流程
                     response = runtime.execute_step(user_input)
             else:
-                # 新对话，先识别意图
-                intent = llm.recognize_intent(user_input)
-                print(f"[识别意图] → {intent}")
+                # 如果有待切换脚本，优先处理（例如问候菜单选择后直接衔接）
+                pending_intent = runtime.variables.pop('__auto_intent', None)
+                if pending_intent:
+                    print(f"[SYSTEM] 自动切换到 {pending_intent} 脚本")
+                    pref_response = runtime.start_intent(pending_intent)
+                    if pref_response:
+                        print(f"机器人：{pref_response}")
+                        print()
+                    # 当前输入直接作为新脚本的第一轮内容
+                    response = runtime.execute_step(user_input)
+                else:
+                    # 新对话，先识别意图
+                    intent = llm.recognize_intent(user_input)
+                    print(f"[识别意图] → {intent}")
 
-                # 启动对应的意图处理流程，传递用户输入
-                response = runtime.start_intent(intent, initial_input=user_input)
+                    # 启动对应的意图处理流程，传递用户输入
+                    response = runtime.start_intent(intent, initial_input=user_input)
 
             # 输出机器人回复
             if response:
