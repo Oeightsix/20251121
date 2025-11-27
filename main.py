@@ -24,18 +24,8 @@ if sys.platform == 'win32':
 
 
 def load_scripts(script_dir: str = "scripts") -> dict:
-    """
-    加载所有 DSL 脚本文件
-
-    Args:
-        script_dir: 脚本目录路径
-
-    Returns:
-        合并后的 AST 字典
-    """
     parser = DSLParser()
     merged_ast = {}
-
     if not os.path.exists(script_dir):
         print(f"[ERROR] Script directory not found: {script_dir}")
         return merged_ast
@@ -59,7 +49,7 @@ def load_scripts(script_dir: str = "scripts") -> dict:
 def print_welcome():
     """打印欢迎信息"""
     print("=" * 60)
-    print("       智能客服系统 - DSL Agent v2.0")
+    print("       智能客服系统 - DSL Agent")
     print("=" * 60)
     print()
     print("  支持的功能：")
@@ -69,7 +59,7 @@ def print_welcome():
     print("    - 物流追踪")
     print()
     print("  命令：")
-    print("    exit / quit  - 退出系统")
+    print("    quit  - 退出系统")
     print("    reset        - 重置对话状态")
     print("    debug        - 显示调试信息")
     print()
@@ -78,8 +68,7 @@ def print_welcome():
 
 
 def main():
-    """主函数"""
-    # API 密钥（建议从环境变量读取）
+
     api_key = os.environ.get("DOUBAO_API_KEY", "cdd2bfeb-e033-47e4-ae45-87a0f8f123ac")
 
     # 初始化组件
