@@ -53,6 +53,18 @@ pip install -r requirements.txt
 python main.py
 ```
 
+### 启动 Web 前端
+
+```bash
+# 安装依赖
+pip install -r requirements.txt
+
+# 启动 FastAPI 服务 (默认 http://127.0.0.1:8000/web/)
+uvicorn web_app:app --reload
+```
+
+启动后在浏览器打开 `http://127.0.0.1:8000/web/` 体验图形化聊天界面。
+
 ### 运行测试
 
 ```bash

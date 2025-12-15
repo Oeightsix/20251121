@@ -8,7 +8,7 @@ INTENT "FAQ" {
     ASK $topic "请问您想了解什么？我可以帮您解答：\n  1. 快递时效\n  2. 物流查询\n  3. 退款售后\n  4. 发票问题\n  5. 支付问题\n  6. 会员权益\n  7. 优惠活动"
 
     # 快递时效相关
-    IF $topic CONTAINS "快递" OR $topic CONTAINS "时效" OR $topic CONTAINS "多久" OR $topic CONTAINS "几天" OR $topic CONTAINS "1" {
+    IF $topic CONTAINS "快递" OR $topic CONTAINS "时效" OR $topic CONTAINS "多久" OR $topic CONTAINS "几天" OR $topic == "1" {
         SAY "【快递时效说明】"
         SAY "- 普通快递：3-5 个工作日送达"
         SAY "- 加急快递：1-2 个工作日送达"
@@ -24,7 +24,7 @@ INTENT "FAQ" {
     }
 
     # 物流查询相关
-    ELIF $topic CONTAINS "物流" OR $topic CONTAINS "快件" OR $topic CONTAINS "到哪" OR $topic CONTAINS "状态" OR $topic CONTAINS "2" {
+    ELIF $topic CONTAINS "物流" OR $topic CONTAINS "快件" OR $topic CONTAINS "到哪" OR $topic CONTAINS "状态" OR $topic == "2" {
         SAY "【物流查询方式】"
         SAY "1. 在订单详情页可查看实时物流信息"
         SAY "2. 关注公众号接收物流推送通知"
@@ -40,7 +40,7 @@ INTENT "FAQ" {
     }
 
     # 退款售后相关
-    ELIF $topic CONTAINS "退" OR $topic CONTAINS "售后" OR $topic CONTAINS "换货" OR $topic CONTAINS "质量" {
+    ELIF $topic CONTAINS "退" OR $topic CONTAINS "售后" OR $topic CONTAINS "换货" OR $topic CONTAINS "质量" OR $topic == "3" {
         SAY "【退款售后政策】"
         SAY "- 7天无理由退换：商品未使用、包装完好可退"
         SAY "- 15天质量问题：凭质检报告可退换"
@@ -57,7 +57,7 @@ INTENT "FAQ" {
     }
 
     # 发票问题
-    ELIF $topic CONTAINS "发票" OR $topic CONTAINS "开票" {
+    ELIF $topic CONTAINS "发票" OR $topic CONTAINS "开票" OR $topic == "4" {
         SAY "【发票申请说明】"
         SAY "- 订单完成后 30 天内可申请发票"
         SAY "- 支持电子发票(即时开具)和纸质发票(3-5天邮寄)"
@@ -69,7 +69,7 @@ INTENT "FAQ" {
     }
 
     # 支付问题
-    ELIF $topic CONTAINS "支付" OR $topic CONTAINS "付款" OR $topic CONTAINS "付不了" OR $topic CONTAINS "扣款" {
+    ELIF $topic CONTAINS "支付" OR $topic CONTAINS "付款" OR $topic CONTAINS "付不了" OR $topic CONTAINS "扣款" OR $topic == "5" {
         SAY "【支付方式】"
         SAY "- 支付宝、微信支付"
         SAY "- 银行卡(储蓄卡/信用卡)"
@@ -83,7 +83,7 @@ INTENT "FAQ" {
     }
 
     # 会员权益
-    ELIF $topic CONTAINS "会员" OR $topic CONTAINS "VIP" OR $topic CONTAINS "积分" {
+    ELIF $topic CONTAINS "会员" OR $topic CONTAINS "VIP" OR $topic CONTAINS "积分" OR $topic == "6" {
         SAY "【会员等级及权益】"
         SAY "- 普通会员：消费 1 元 = 1 积分，可兑换优惠券"
         SAY "- 银卡会员：消费满 2000 元升级，享 98 折"
@@ -95,7 +95,7 @@ INTENT "FAQ" {
     }
 
     # 优惠活动
-    ELIF $topic CONTAINS "优惠" OR $topic CONTAINS "折扣" OR $topic CONTAINS "促销" OR $topic CONTAINS "活动" {
+    ELIF $topic CONTAINS "优惠" OR $topic CONTAINS "折扣" OR $topic CONTAINS "促销" OR $topic CONTAINS "活动" OR $topic == "7" {
         SAY "【当前优惠活动】"
         SAY "1. 新用户专享：首单立减 10 元"
         SAY "2. 满减活动：满 200 减 30，满 500 减 80"

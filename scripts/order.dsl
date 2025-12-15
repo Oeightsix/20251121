@@ -4,9 +4,15 @@
 INTENT "ORDER_QUERY" {
     SAY "好的，我来帮您查询订单信息。"
 
+    # 如果用户一开始就表达取消/退款意图，直接切换到取消流程
+    IF $_input CONTAINS "取消" OR $_input CONTAINS "退货" OR $_input CONTAINS "退款" {
+        SAY "检测到您想取消订单，将为您切换到取消/退款流程。"
+        SET $__auto_intent = "ORDER_CANCEL"
+        END "即将进入取消订单流程。"
+    }
+
     @get_order_id
-    ASK "请输入您的订单号（示例：12345）"
-    LISTEN $order_id
+    ASK $order_id "请输入您的订单号（示例：12345）"
 
     # 验证订单号格式
     IF $order_id == "" {
@@ -46,6 +52,27 @@ INTENT "ORDER_QUERY" {
             SAY "好的，已取消加急申请。"
         }
         GOTO after_query
+    }
+
+    ELIF $next_action CONTAINS "快递" OR $next_action CONTAINS "物流" OR $next_action CONTAINS "几天" OR $next_action CONTAINS "多久" {
+        SAY "【快递时效说明】"
+        SAY "- 普通快递：3-5 个工作日送达"
+        SAY "- 加急快递：1-2 个工作日送达"
+        SAY "- 同城配送：当日达或次日达"
+        SAY "- 偏远地区：可能延长 1-2 天"
+        GOTO after_query
+    }
+
+    ELIF $next_action CONTAINS "人工" OR $next_action CONTAINS "客服" OR $next_action CONTAINS "转人工" {
+        SAY "好的，我为您转接人工客服，请稍候……"
+        SET $__auto_intent = "MANUAL_SUPPORT"
+        END "正在为您排队人工客服。"
+    }
+
+    ELIF $next_action CONTAINS "取消" OR $next_action CONTAINS "退货" OR $next_action CONTAINS "退款" {
+        SAY "收到，已为您切换到取消/退款流程。"
+        SET $__auto_intent = "ORDER_CANCEL"
+        END "即将为您处理取消申请，请稍候。"
     }
 
     ELIF $next_action CONTAINS "结束" OR $next_action CONTAINS "没有" OR $next_action CONTAINS "4" {

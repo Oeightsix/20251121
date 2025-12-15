@@ -101,14 +101,14 @@ class LLMIntentRecognizer:
                 print(f"[DEBUG] Matched MANUAL_SUPPORT with keyword: {k}")
                 return "MANUAL_SUPPORT"
 
-        # ȡ������ - ��ֹ��ȡ�������������ѯ�ؼ���
+        # cancel
         cancel_keywords = ['取消订单', '退货', '退单', '我要退', '取消', '退款']
         for k in cancel_keywords:
             if k in text_lower:
                 print(f"[DEBUG] Matched ORDER_CANCEL with keyword: {k}")
                 return "ORDER_CANCEL"
 
-        # ������ѯ�����ȼ���ߣ�����FAQ֮ǰ��
+        # order
         order_keywords = ['查询订单', '订单查询', '查询物流', '我的订单', '物流状态', '订单', '物流']
         for k in order_keywords:
             if k in text_lower:

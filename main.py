@@ -130,8 +130,8 @@ def main():
                 clear_intent_keywords = [
                     '你好', '您好', 'hello', 'hi', '嗨',
                     '查订单', '订单查询', '我的订单', '订单',
-                    '取消订单', '退单',
-                    '物流追踪',
+                    '取消订单', '取消', '退单', '退款', '退货',
+                    '物流追踪', '物流', '快递', '时效', '多久', '几天',
                     '人工', '人工帮助', '客服', '转人工',
                     '再见', '拜拜', 'bye', 'goodbye'
                 ]
@@ -140,8 +140,16 @@ def main():
                 might_be_new_intent = any(keyword in user_lower for keyword in clear_intent_keywords)
 
                 if might_be_new_intent:
-                    # 可能是新意图，调用LLM确认
-                    detected_intent = llm.recognize_intent(user_input)
+                    # 优先处理取消/退款的明确指令，降低 LLM 误判概率
+                    cancel_tokens = ["取消", "退货", "退单", "退款"]
+                    if any(tok in user_lower for tok in cancel_tokens):
+                        detected_intent = "ORDER_CANCEL"
+                    else:
+                        # 可能是新意图，调用LLM确认
+                        detected_intent = llm.recognize_intent(user_input)
+                        # 如果用户明确提到取消/退款，优先切到取消意图
+                        if detected_intent == "ORDER_QUERY" and any(tok in user_lower for tok in cancel_tokens):
+                            detected_intent = "ORDER_CANCEL"
                     print(f"[检测到新意图] → {detected_intent}")
                     runtime.reset()
                     # 将用户输入传递给新意图
@@ -163,6 +171,10 @@ def main():
                 else:
                     # 新对话，先识别意图
                     intent = llm.recognize_intent(user_input)
+                    # 如果用户明确提到取消/退款，优先切到取消意图
+                    user_lower = user_input.lower().strip()
+                    if intent == "ORDER_QUERY" and any(tok in user_lower for tok in ["取消", "退货", "退单", "退款"]):
+                        intent = "ORDER_CANCEL"
                     print(f"[识别意图] → {intent}")
 
                     # 启动对应的意图处理流程，传递用户输入

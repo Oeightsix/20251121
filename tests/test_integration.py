@@ -45,11 +45,13 @@ class TestScriptParsing:
             ast = self.parser.parse_file(script_path)
             assert "FAQ" in ast
             faq_actions = ast["FAQ"]
-            # 验证包含ASK和LISTEN
+            # 验证包含SAY和ASK（新语法使用 ASK $var，不需要单独的 LISTEN）
             action_types = [a["type"] for a in faq_actions]
             assert "SAY" in action_types
             assert "ASK" in action_types
-            assert "LISTEN" in action_types
+            # 验证 ASK 带有 var 参数（新语法）
+            ask_actions = [a for a in faq_actions if a["type"] == "ASK"]
+            assert any("var" in a for a in ask_actions), "ASK should have 'var' field in new syntax"
 
     def test_parse_order_script(self):
         """测试解析 order.dsl"""

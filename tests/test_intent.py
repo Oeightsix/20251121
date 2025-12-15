@@ -47,6 +47,7 @@ class TestRuleBasedRecognition:
         for text in goodbyes:
             result = self.recognizer._rule_based_recognition(text)
             assert result == "GOODBYE", f"Failed for: {text}"
+    
     def test_manual_support_recognition(self):
         """测试人工客服识别"""
         manual = ["转人工", "人工服务", "我要真人客服", "人工帮助"]

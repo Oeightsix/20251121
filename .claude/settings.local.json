@@ -5,7 +5,8 @@
       "Bash(python -c:*)",
       "Bash(dir:*)",
       "Bash(python test_intent_interrupt.py:*)",
-      "Bash(python test_all_fixes.py:*)"
+      "Bash(python test_all_fixes.py:*)",
+      "Bash(python test_issue_reproduce.py:*)"
     ],
     "deny": [],
     "ask": []

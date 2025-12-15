@@ -19,7 +19,8 @@ INTENT "ORDER_CANCEL" {
     @confirm_cancel
     ASK $reason "确认要取消订单 $order_id 吗？\n请输入取消原因：\n  1. 不想要了\n  2. 买错了\n  3. 价格变动\n  4. 其他原因\n  （输入'放弃'可返回）"
 
-    IF $reason CONTAINS "放弃" OR $reason CONTAINS "取消" OR $reason CONTAINS "不" {
+    # 仅在用户明确表示不取消时才退出
+    IF $reason CONTAINS "放弃" OR $reason CONTAINS "不取消" OR $reason CONTAINS "不用取消" OR $reason CONTAINS "算了" OR $reason CONTAINS "先不" {
         SAY "好的，已放弃取消操作。"
         END "如需其他帮助，请重新发起咨询。"
     }

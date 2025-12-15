@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSL Agent Studio</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">基于 DSL 的智能客服 Agent</p>
+        <h1>可视化体验<br>脚本驱动的多业务对话</h1>
+        <p class="lede">用 DSL 描述客服流程，LLM 识别意图，规则引擎保证一致性。右侧实时对话，左侧查看脚本要点和快捷入口。</p>
+        <div class="hero-actions">
+          <button id="reset-btn" class="secondary">重置会话</button>
+          <a class="ghost" href="https://github.com" target="_blank" rel="noreferrer">查看代码结构</a>
+        </div>
+        <div class="meta-grid">
+          <div class="meta">
+            <p>LLM 路由</p>
+            <strong>规则 + Doubao</strong>
+          </div>
+          <div class="meta">
+            <p>脚本数</p>
+            <strong>4 DSL</strong>
+          </div>
+          <div class="meta">
+            <p>测试用例</p>
+            <strong>93 Passed</strong>
+          </div>
+        </div>
+      </div>
+      <div class="hero-card">
+        <p class="label">运行时状态</p>
+        <div id="status-card" class="status-card">
+          <div><span>当前意图</span><strong id="status-intent">尚未识别</strong></div>
+          <div><span>等待输入</span><strong id="status-waiting">否</strong></div>
+          <div><span>会话 ID</span><strong id="status-session">-</strong></div>
+        </div>
+        <div class="chips" id="intent-chips">
+          <span class="chip">加载中...</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel info-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <p class="label">DSL 特性</p>
+              <h3>脚本驱动的客服编排</h3>
+            </div>
+            <span class="pill">内置 CALL/IF/GOTO</span>
+          </div>
+          <ul class="list">
+            <li>支持 INTENT 定义、条件分支、变量插值、CALL 内置函数。</li>
+            <li>LLM + 规则混合意图识别，自动路由到对应脚本。</li>
+            <li>AST 级运行时，支持标签跳转与多轮输入等待。</li>
+            <li>可在 <code>scripts/</code> 目录扩展业务脚本，热加载到前端。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <p class="label">运行提示</p>
+              <h3>排查问题的小贴士</h3>
+            </div>
+            <span class="pill calm">实时状态</span>
+          </div>
+          <ul class="list">
+            <li>意图切换异常时，先在右侧查看“当前意图/等待输入”状态。</li>
+            <li>使用左侧快捷话术触发不同 DSL，观察分支跳转是否符合预期。</li>
+            <li>可在终端运行 <code>python main.py</code> 复现 CLI 行为。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <p class="label">快速输入</p>
+              <h3>常见业务示例</h3>
+            </div>
+            <span class="pill calm">一键插入</span>
+          </div>
+          <div class="quick-grid">
+            <button class="quick-btn" data-prompt="我想查询订单 12345">查询订单</button>
+            <button class="quick-btn" data-prompt="我要取消订单 12345">取消订单</button>
+            <button class="quick-btn" data-prompt="快递几天能到">快递时效</button>
+            <button class="quick-btn" data-prompt="转人工客服">转人工</button>
+            <button class="quick-btn" data-prompt="有什么优惠活动">优惠活动</button>
+            <button class="quick-btn" data-prompt="谢谢，再见">结束对话</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel chat-panel">
+        <div class="card chat-card">
+          <div class="chat-header">
+            <div>
+              <p class="label">对话演示</p>
+              <h3>和 DSL Agent 聊聊</h3>
+            </div>
+            <div class="badge">实时调用脚本</div>
+          </div>
+          <div id="chat-window" class="chat-window">
+            <div class="bubble assistant">你好！我是基于 DSL 的智能客服，可以帮你查询订单、退款或解答常见问题。</div>
+          </div>
+          <div class="composer">
+            <textarea id="user-input" placeholder="输入消息，按 Ctrl + Enter 发送"></textarea>
+            <div class="composer-actions">
+              <button id="send-btn" class="primary">发送</button>
+              <button id="clear-btn" class="ghost">清屏</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

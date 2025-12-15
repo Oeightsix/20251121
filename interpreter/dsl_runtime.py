@@ -87,6 +87,11 @@ class DSLRuntime:
         if initial_input:
             self.variables['_input'] = initial_input
             self.variables['_initial_input'] = initial_input
+            # 尝试根据输入预填关键变量（例如订单号）
+            self._auto_seed_from_initial_input(intent_name, initial_input)
+            # 避免后续 ASK 误用整句初始输入填充非预期变量（如取消原因）
+            if "_initial_input" in self.variables:
+                del self.variables["_initial_input"]
 
         return self.execute_step()
 
@@ -176,16 +181,11 @@ class DSLRuntime:
             # 这样用户输入时可以直接存储到变量，无需额外的LISTEN
             if "var" in action:
                 var_name = action["var"]
-                # 检查是否有初始输入可用（用户在启动意图时已经提供了输入）
-                if "_initial_input" in self.variables and var_name not in self.variables:
-                    # 使用初始输入自动填充变量
-                    self.variables[var_name] = self.variables["_initial_input"]
-                    # 清除初始输入标记，避免重复使用
-                    del self.variables["_initial_input"]
-                    # 不等待输入，继续执行
+                # 已有值时直接跳过等待，继续向下执行
+                if var_name in self.variables:
+                    self.waiting_for_input = False
                     return None
-                else:
-                    self.pending_var = var_name
+                self.pending_var = var_name
             self.waiting_for_input = True
             return self._interpolate(action["text"])
 
@@ -387,6 +387,40 @@ class DSLRuntime:
             return str(self.variables.get(var_name, f"${var_name}"))
 
         return re.sub(r'\$(\w+)', replace_var, text)
+
+    def _auto_seed_from_initial_input(self, intent_name: str, initial_input: str):
+        """
+        根据初始输入预填关键变量，减少重复提问。
+        当前用于：订单查询/取消自动提取订单号；FAQ 直接将问题填入 topic。
+        """
+        order_id = self._extract_order_id(initial_input)
+        if order_id and intent_name in ("ORDER_QUERY", "ORDER_CANCEL"):
+            # 仅在尚未显式设置时预填
+            if "order_id" not in self.variables:
+                self.variables["order_id"] = order_id
+            # 记录检测结果，便于后续调试或模板插值
+            self.variables["_detected_order_id"] = order_id
+        if intent_name == "FAQ" and initial_input:
+            # 将用户问句直接作为 topic，让 FAQ 脚本无需再次询问
+            if "topic" not in self.variables:
+                self.variables["topic"] = initial_input
+
+    @staticmethod
+    def _extract_order_id(text: str) -> Optional[str]:
+        """
+        简单订单号提取：捕获长度>=4的数字或字母数字串。
+        优先返回包含数字的命中，避免把纯中文截断。
+        """
+        candidates = re.findall(r"[A-Za-z0-9]{4,32}", text)
+        if not candidates:
+            return None
+        # 优先选择含数字且长度大的，避免误取纯字母短串
+        candidates_sorted = sorted(
+            candidates,
+            key=lambda c: (any(ch.isdigit() for ch in c), len(c)),
+            reverse=True,
+        )
+        return candidates_sorted[0]
 
     # ==================== 内置函数实现 ====================
 
