@@ -1,6 +1,6 @@
 # 基于 DSL 的多业务智能客服代理系统
 
-本项目实现了一个智能客服机器人系统，使用自定义的领域特定语言 (DSL) 来描述客服对话流程，并结合大语言模型进行意图识别。
+本项目实现了一个智能客服机器人系统，使用自定义的领域特定语言 (DSL) 来描述客服对话流程，并结合大语言模型进行意图识别。README 汇总了关键特性、运行方式与开发指南，帮助你快速启动与二次开发。
 
 ## 功能特性
 
@@ -41,29 +41,28 @@ project/
 
 ## 快速开始
 
-### 安装依赖
+1. **安装依赖**（推荐使用虚拟环境）：
 
-```bash
-pip install -r requirements.txt
-```
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### 运行主程序
+2. **运行主程序**：
 
-```bash
-python main.py
-```
+   ```bash
+   python main.py
+   ```
 
-### 启动 Web 前端
+3. **启动 Web 前端**：
 
-```bash
-# 安装依赖
-pip install -r requirements.txt
+   ```bash
+   # 启动 FastAPI 服务 (默认 http://127.0.0.1:8000/web/)
+   uvicorn web_app:app --reload
+   ```
 
-# 启动 FastAPI 服务 (默认 http://127.0.0.1:8000/web/)
-uvicorn web_app:app --reload
-```
+   浏览器打开 `http://127.0.0.1:8000/web/` 即可体验图形化聊天界面。
 
-启动后在浏览器打开 `http://127.0.0.1:8000/web/` 体验图形化聊天界面。
+> 提示：`requirements.txt` 同时覆盖后端和前端的依赖，如需前端 UI 调试可在 `frontend/` 目录内进一步开发。
 
 ### 运行测试
 
@@ -71,7 +70,7 @@ uvicorn web_app:app --reload
 # 运行所有测试
 python -m pytest tests/ -v
 
-# 运行特定测试文件
+# 或针对特定模块
 python -m pytest tests/test_parser.py -v
 python -m pytest tests/test_runtime.py -v
 python -m pytest tests/test_integration.py -v
@@ -161,10 +160,17 @@ INTENT "ORDER_QUERY" {
 
 ## 测试覆盖
 
-- **test_parser.py**: 测试词法分析、语法分析、各种语句解析
-- **test_runtime.py**: 测试语句执行、变量管理、条件分支、函数调用
-- **test_intent.py**: 测试规则识别、LLM 识别、回退机制
-- **test_integration.py**: 测试完整对话流程、脚本解析执行
+- **test_parser.py**：词法分析、语法分析、各种语句解析
+- **test_runtime.py**：语句执行、变量管理、条件分支、函数调用
+- **test_intent.py**：规则识别、LLM 识别、回退机制
+- **test_integration.py**：完整对话流程、脚本解析执行
+
+## 开发与调试建议
+
+- **DSL 调试**：修改 `scripts/` 下的 DSL 文件后，可使用 `python main.py --script scripts/your.dsl` 快速验证。
+- **扩展意图识别**：在 `interpreter/llm_intent.py` 中新增规则或替换 LLM 调用，以适配自定义业务。
+- **内置函数扩展**：在 `interpreter/dsl_runtime.py` 中注册新的函数，即可在 DSL 中直接调用。
+- **前端联调**：FastAPI 默认暴露 `/web/` 页面与 `/chat` API，可在 `frontend/` 中按需迭代 UI。
 
 ## 环境要求
 
