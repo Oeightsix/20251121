@@ -78,16 +78,21 @@ def _build_app() -> FastAPI:
         recognized: Optional[str] = None
         user_lower = message.lower().strip()
         cancel_tokens = ["取消", "退货", "退单", "退款", "不想要", "不要了"]
+        manual_tokens = ["转人工", "人工客服", "真人客服", "人工帮助", "人工服务"]
 
         if not message.strip():
             raise HTTPException(status_code=400, detail="message cannot be empty")
 
         if runtime.is_active():
-            # 对正在进行的会话，优先识别取消意图并强制切换
+            # 对正在进行的会话，优先识别取消或转人工并强制切换
             if any(tok in user_lower for tok in cancel_tokens) and runtime.current_intent != "ORDER_CANCEL":
                 runtime.reset()
                 recognized = "ORDER_CANCEL"
                 reply = runtime.start_intent("ORDER_CANCEL", initial_input=message)
+            elif any(tok in user_lower for tok in manual_tokens) and runtime.current_intent != "MANUAL_SUPPORT":
+                runtime.reset()
+                recognized = "MANUAL_SUPPORT"
+                reply = runtime.start_intent("MANUAL_SUPPORT", initial_input=message)
             else:
                 reply = runtime.execute_step(message)
         else:
@@ -100,8 +105,10 @@ def _build_app() -> FastAPI:
             else:
                 # 重新开始新意图前先清理上一次对话的变量，防止旧变量串扰
                 runtime.reset()
-                # 新对话优先直连取消，避免 LLM 误判
-                if any(tok in user_lower for tok in cancel_tokens):
+                # 新对话优先直连取消或人工，避免 LLM 误判
+                if any(tok in user_lower for tok in manual_tokens):
+                    recognized = "MANUAL_SUPPORT"
+                elif any(tok in user_lower for tok in cancel_tokens):
                     recognized = "ORDER_CANCEL"
                 else:
                     recognized = intent_recognizer.recognize_intent(message)

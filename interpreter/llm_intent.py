@@ -41,7 +41,7 @@ class LLMIntentRecognizer:
     }
 
     # 支持的意图列表（用于 LLM prompt）
-    SUPPORTED_INTENTS = ["greeting", "faq", "order", "cancel", "goodbye"]
+    SUPPORTED_INTENTS = ["greeting", "faq", "order", "cancel", "goodbye", "manual"]
 
     def __init__(self, api_key: str, model: str = "doubao-1-5-lite-32k-250115"):
         self.api_key = api_key
